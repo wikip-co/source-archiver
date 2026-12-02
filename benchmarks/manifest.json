@@ -1,0 +1,40 @@
+{
+  "description": "Curated open-access live benchmark manifest for source-archiver capture tiers.",
+  "cases": [
+    {
+      "id": "arxiv-open-pdf",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "doi": "10.48550/arXiv.1706.03762",
+      "expected_kind": "pdf",
+      "notes": "Attention Is All You Need (arXiv direct PDF discovery)"
+    },
+    {
+      "id": "pmc-open-article",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3011127/",
+      "doi": "10.1371/journal.pone.0015737",
+      "expected_kind": "pdf",
+      "notes": "Open-access PubMed Central article"
+    },
+    {
+      "id": "mdpi-open-article",
+      "url": "https://www.mdpi.com/2072-6643/12/4/1181",
+      "doi": "10.3390/nu12041181",
+      "expected_kind": "pdf",
+      "notes": "Open-access MDPI Nutrients article"
+    },
+    {
+      "id": "frontiers-open-article",
+      "url": "https://www.frontiersin.org/articles/10.3389/fnut.2020.00050/full",
+      "doi": "10.3389/fnut.2020.00050",
+      "expected_kind": "pdf",
+      "notes": "Open-access Frontiers in Nutrition article"
+    },
+    {
+      "id": "static-html-example",
+      "url": "https://example.com/",
+      "doi": "",
+      "expected_kind": "html",
+      "notes": "Minimal static HTML baseline"
+    }
+  ]
+}
