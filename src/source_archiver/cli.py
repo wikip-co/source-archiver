@@ -137,7 +137,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--tiers",
         action="append",
         default=[],
-        help="Comma-separated capture tiers in priority order: native_pdf,unpaywall_pdf,chromium_pdf,http_raw. Optional PMC fallback: pmc_bioc.",
+        help="Comma-separated capture tiers in priority order: native_pdf,unpaywall_pdf,chromium_pdf,http_raw. Optional PMC fallbacks: pmc_bioc,europe_pmc.",
     )
     capture_p.add_argument(
         "--unpaywall-email",
@@ -215,6 +215,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=180,
         help="Upload timeout in seconds (default: 180).",
     )
+    upload_p.add_argument("--share-verified-pdf", metavar="SHA256",
+                          help="Publish a content-addressed PDF after matching local and remote checksums.")
     _add_proton_upload_flags(upload_p, optional_trigger=False)
 
     # discover-pdf
@@ -349,11 +351,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 timeout_seconds=args.timeout,
                 env_file=args.env_file,
             )
-            upload_res = ProtonDriveStorage(proton_cfg).upload(
-                args.file,
-                subdir=args.proton_subdir,
-                create_public_url=not args.no_public_url,
-            )
+            storage = ProtonDriveStorage(proton_cfg)
+            if args.share_verified_pdf is not None:
+                if args.no_public_url or args.proton_subdir:
+                    raise InvalidArgumentError("Verified sharing requires the archive root and public URLs")
+                upload_res = storage.share_verified_pdf(Path(args.file), args.share_verified_pdf)
+            else:
+                upload_res = storage.upload(args.file, subdir=args.proton_subdir,
+                                            create_public_url=not args.no_public_url)
             _emit_json(
                 {"ok": True, "result": upload_res.to_dict()},
                 compact=compact,

@@ -205,3 +205,32 @@ def test_capture_screenshot_success_and_challenge_error(tmp_path: Path) -> None:
         pytest.raises(CaptureError),
     ):
         capture_screenshot("https://example.org/page", config=cfg)
+
+
+def test_europe_pmc_fallback_requires_both_ids_and_excludes_references(tmp_path):
+    from source_archiver.jats import article
+    from source_archiver.verify import verify
+
+    title = "A trial of ginger supplementation"
+    xml = (f'<article><front><article-meta><article-id pub-id-type="pmcid">PMC23</article-id>'
+           f'<article-id pub-id-type="doi">10.1234/example</article-id>'
+           f'<title-group><article-title>{title}</article-title></title-group>'
+           '</article-meta></front><body><sec><title>Methods</title><p>'
+           + 'We evaluated the trial. '*300 + '</p></sec><sec><title>Discussion</title>'
+           '<p>Results showed there was <italic>no</italic> difference.</p></sec></body>'
+           '<back>Unrelated article</back></article>').encode()
+    src = "https://pmc.ncbi.nlm.nih.gov/articles/PMC23/"
+    with patch("source_archiver.capture.validate_public_url"), patch(
+            "source_archiver.capture.fetch_public_bytes", side_effect=[OSError(), (xml, "application/xml", src)]):
+        capture = capture_source(src, title=title, doi="10.1234/example", output_dir=tmp_path,
+                                 tiers=("pmc_bioc","europe_pmc"))
+    assert capture.capture_method == "europe_pmc"
+    text = tmp_path / "test.txt"
+    assert verify(Path(capture.archive_path), title=title, doi=capture.doi, sha256=capture.sha256,
+                  text_out=text)["coverage"] == "full"
+    assert "no difference" in text.read_text() and "Unrelated" not in text.read_text()
+    for pmc, doi in [("PMC25",capture.doi), ("PMC23","10.1234/other")]:
+        with pytest.raises(CaptureError):
+            article(xml, pmc, doi)
+    with pytest.raises(CaptureError):
+        article(b'<!ENTITY test "x">'+xml, "PMC23", capture.doi)

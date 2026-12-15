@@ -95,3 +95,47 @@ def test_proton_upload_rejects_traversal_and_missing_file(tmp_path: Path) -> Non
 
     with pytest.raises(StorageError, match="Invalid Proton Drive subdir"):
         storage.upload(local_file, subdir="../escape")
+
+
+@pytest.mark.parametrize("mode", ["new", "existing", "editor", "mismatch", "unknown", "bad-url", "failed", "changed"])
+def test_verified_share(tmp_path, mode):
+    import hashlib
+
+    content = b"%PDF-1.7\nexample"
+    path = tmp_path / "paper.pdf"
+    path.write_bytes(content)
+    digest = hashlib.sha256(content).hexdigest()
+    storage = ProtonDriveStorage(ProtonDriveConfig(remote_root="/my-files/research", cli_path="/bin/true"))
+    calls = []
+    url = "https://drive.proton.me/urls/ABC#fragment"
+
+    def run(cli, args, **kwargs):
+        calls.append(args[1])
+        result = {}
+        if args[1] == "upload":
+            assert "-f" in args and "skip" in args and Path(args[7]).name == digest+".pdf"
+        elif args[1] == "download":
+            (Path(args[-2]) / (digest+".pdf")).write_bytes(content if mode != "mismatch" else b"other")
+        elif args[1] == "status" and mode != "unknown":
+            result = {"members": []}
+            if mode != "new" or "set-url" in calls:
+                result["urlAccess"] = {"role": "editor" if mode == "editor" else "viewer",
+                                       "url": "https://example.com/" if mode == "bad-url" else url}
+        elif args[1] == "set-url":
+            assert args[3] == "viewer"
+        error = int(mode == "failed" and args[1] == "upload")
+        return subprocess.CompletedProcess(args, error, json.dumps(result), "secret")
+
+    with patch("source_archiver.storage.proton_drive._run_proton", side_effect=run):
+        if mode in {"new", "existing"}:
+            receipt = storage.share_verified_pdf(path, digest)
+            assert receipt.public_url == url and receipt.sha256 == digest
+            assert receipt.local_path == str(path)
+            assert calls.count("status") == (2 if mode == "new" else 1)
+        else:
+            with pytest.raises(StorageError) as error:
+                storage.share_verified_pdf(path, digest if mode != "changed" else "0"*64)
+            assert "secret" not in str(error.value)
+    assert calls.count("set-url") == int(mode == "new")
+    if mode == "changed":
+        assert not calls

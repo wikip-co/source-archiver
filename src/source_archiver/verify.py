@@ -54,7 +54,11 @@ def verify(path: Path, *, title: str, doi: str, sha256: str, text_out: Path | No
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != sha256:
         raise CaptureError("Archive checksum mismatch")
-    raw = read_article(path)
+    if path.suffix == ".xml":
+        from .jats import article
+        raw = article(path.read_bytes(), "", doi)
+    else:
+        raw = read_article(path)
     text = " ".join(raw.split())
     lead = text[:6000].lower()
     words = set(re.findall(r"\w{4,}", title.lower()))
