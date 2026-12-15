@@ -5,6 +5,7 @@ from __future__ import annotations
 CHALLENGE_MARKERS: tuple[str, ...] = (
     "recaptchachallengepageui",
     "google.com/recaptcha/challengepage",
+    "javascript is required to open this file directly",
     "cf-challenge",
     "challenge-platform",
     "just a moment...",
@@ -13,6 +14,7 @@ CHALLENGE_MARKERS: tuple[str, ...] = (
     "access denied | cloudflare",
     "enable javascript and cookies to continue",
     "checking your browser before accessing",
+    "<h1>cookies must be enabled</h1>",
     "ddos-guard",
     "perimeterx",
     "px-captcha",

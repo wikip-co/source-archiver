@@ -95,3 +95,7 @@ uv run python benchmarks/bench_live.py --live --output-json out/bench-live.json 
 ## License
 
 MIT
+
+### Research evidence verification
+
+Run `source-archiver verify /path/to/metadata.json --text-out /new/path/article.txt` to rehash and inspect a PDF, HTML capture or NCBI BioC JSON file. PDF extraction uses Poppler's `pdftotext`. Verification rejects interstitials, insufficient text and identity mismatches. Treat the reported coverage as a heuristic. Reviewing a figure, supplemental file or numerical discrepancy still requires the original source. The output path must be fresh.

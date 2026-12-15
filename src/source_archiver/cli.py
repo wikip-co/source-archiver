@@ -242,6 +242,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Contact email for Unpaywall API lookup (or set UNPAYWALL_EMAIL).",
     )
 
+    check = subparsers.add_parser("verify", parents=[common], help="Check a research archive against its metadata")
+    check.add_argument("metadata", type=Path)
+    check.add_argument("--text-out", type=Path)
     return parser
 
 
@@ -268,6 +271,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     compact: bool = args.compact
 
     try:
+        if args.command == "verify":
+            from .verify import verify
+            meta = json.loads(args.metadata.read_text(encoding="utf-8"))
+            path = args.metadata.parent / Path(meta["archive_filename"]).name
+            verified = verify(path, title=meta["title"], doi=meta["doi"],
+                              sha256=meta["sha256"], text_out=args.text_out)
+            _emit_json({"ok": True, "result": verified}, compact=compact, stream=sys.stdout)
+            return 0
+
         if args.command == "capture":
             base_cfg = ArchiveConfig.from_env(env_file=args.env_file)
             cfg = replace(
