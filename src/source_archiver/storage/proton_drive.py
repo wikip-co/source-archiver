@@ -208,6 +208,9 @@ class ProtonDriveStorage:
                 response = _run_proton(result.cli, ["sharing", "status", remote, "--json"], timeout=60)
                 if response.returncode:
                     raise StorageError("Cannot confirm Proton link status")
+                # The SDK returns undefined for nodes without a shareId.
+                if response.stdout.strip() == "undefined":
+                    return None
                 payload = parse_proton_json(response.stdout)
                 if not isinstance(payload, dict) or "members" not in payload:
                     raise StorageError("Unrecognized sharing status")

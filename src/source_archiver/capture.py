@@ -10,6 +10,7 @@ import time
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request
 
 from .challenge import match_challenge_marker
@@ -99,7 +100,20 @@ def fetch_public_bytes(
 ) -> tuple[bytes, str, str]:
     validate_public_url(url)
     request = Request(url, headers=headers)
-    with public_urlopen(request, timeout=timeout) as response:
+    started = time.monotonic()
+    try:
+        opened = public_urlopen(request, timeout=timeout)
+    except HTTPError as error:
+        # Retry once within the original budget. Never shorten a server cooldown.
+        delay = error.headers.get("Retry-After", "1") if error.headers else "1"
+        remaining = timeout - (time.monotonic() - started)
+        if (error.code not in {429, 502, 503, 504} or not re.fullmatch(r"[0-5]", delay)
+                or remaining <= int(delay) + 1):
+            raise
+        error.close()
+        time.sleep(int(delay))
+        opened = public_urlopen(request, timeout=remaining - int(delay))
+    with opened as response:
         payload = response.read(max_bytes + 1)
         if len(payload) > max_bytes:
             raise CaptureError(f"Response exceeded {max_bytes} byte limit")

@@ -55,3 +55,27 @@ def test_pmc_fallback_checks_both_identifiers(monkeypatch, tmp_path):
             capture.capture_source(link, output_dir=tmp_path, doi=doi, tiers=["pmc_bioc"])
     result = capture.capture_source(url, output_dir=tmp_path, doi="10.1234/ABC", tiers=["pmc_bioc"])
     assert result.capture_method == "pmc_bioc" and result.archive_kind == "json"
+
+
+def test_long_abstract_never_upgraded(tmp_path):
+    paper = tmp_path/"source.abstract"
+    abstract = "Methods Results " + "Study evidence. " * 500 + "Discussion"
+    paper.write_text(json.dumps(dict(title="Paper", doi="10.1000/abc", text=abstract)))
+    digest = hashlib.sha256(paper.read_bytes()).hexdigest()
+    result = verify(paper, title="Paper", doi="10.1000/abc", sha256=digest, text_out=tmp_path/"body")
+    assert result["coverage"] == "abstract" and (tmp_path/"body").read_text() == abstract
+    with pytest.raises(CaptureError):
+        verify(paper, title="Paper", doi="10.1000/other", sha256=digest)
+
+
+@pytest.mark.parametrize("status,delay,count", [(503, "1", 2), (429, "60", 1), (403, "1", 1)])
+def test_bounded_retry(status, delay, count):
+    from unittest.mock import patch
+    from urllib.error import HTTPError
+    from source_archiver.capture import fetch_public_bytes
+    url = "https://example.org/article"
+    error = HTTPError(url, status, "failed", {"Retry-After": delay}, None)
+    with patch("source_archiver.capture.validate_public_url"), patch("time.sleep"), \
+            patch("source_archiver.capture.public_urlopen", side_effect=error) as fetch, pytest.raises(HTTPError):
+        fetch_public_bytes(url, headers={})
+    assert fetch.call_count == count

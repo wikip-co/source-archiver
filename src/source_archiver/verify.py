@@ -38,6 +38,10 @@ def read_article(path: Path) -> str:
         except (OSError, subprocess.SubprocessError) as exc:
             raise CaptureError("PDF extraction failed. Install Poppler and check the file.") from exc
     raw = path.read_text(encoding="utf-8", errors="replace")
+    if suffix == ".md":
+        if match_challenge_marker(raw):
+            raise CaptureError("Capture contains an interstitial")
+        return raw
     if suffix == ".json":
         passages = json.loads(raw)[0]["documents"][0]["passages"]
         return "\n".join(p["text"] for p in passages)
@@ -54,6 +58,18 @@ def verify(path: Path, *, title: str, doi: str, sha256: str, text_out: Path | No
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != sha256:
         raise CaptureError("Archive checksum mismatch")
+    if path.suffix == ".abstract":
+        # An abstract never qualifies as full text, irrespective of length or headings.
+        abstract = json.loads(path.read_text())
+        if (abstract.get("doi") != doi or abstract.get("title") != title or not doi or not title
+                or not isinstance(abstract.get("text"), str) or not 300 <= len(abstract["text"].strip()) <= 12000
+                or match_challenge_marker(abstract["text"])):
+            raise CaptureError("Invalid abstract snapshot")
+        raw = abstract["text"]
+        if text_out:
+            with text_out.open("x", encoding="utf-8") as out:
+                out.write(raw)
+        return {"sha256": digest, "coverage": "abstract", "chars": len(raw)}
     if path.suffix == ".xml":
         from .jats import article
         raw = article(path.read_bytes(), "", doi)

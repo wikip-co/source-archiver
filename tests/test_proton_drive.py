@@ -97,7 +97,7 @@ def test_proton_upload_rejects_traversal_and_missing_file(tmp_path: Path) -> Non
         storage.upload(local_file, subdir="../escape")
 
 
-@pytest.mark.parametrize("mode", ["new", "existing", "editor", "mismatch", "unknown", "bad-url", "failed", "changed"])
+@pytest.mark.parametrize("mode", ["undefined", "new", "existing", "editor", "mismatch", "unknown", "bad-url", "failed", "changed"])
 def test_verified_share(tmp_path, mode):
     import hashlib
 
@@ -117,6 +117,8 @@ def test_verified_share(tmp_path, mode):
         elif args[1] == "download":
             (Path(args[-2]) / (digest+".pdf")).write_bytes(content if mode != "mismatch" else b"other")
         elif args[1] == "status" and mode != "unknown":
+            if mode == "undefined" and "set-url" not in calls:
+                return subprocess.CompletedProcess(args, 0, "undefined\n", "")
             result = {"members": []}
             if mode != "new" or "set-url" in calls:
                 result["urlAccess"] = {"role": "editor" if mode == "editor" else "viewer",
@@ -127,15 +129,15 @@ def test_verified_share(tmp_path, mode):
         return subprocess.CompletedProcess(args, error, json.dumps(result), "secret")
 
     with patch("source_archiver.storage.proton_drive._run_proton", side_effect=run):
-        if mode in {"new", "existing"}:
+        if mode in {"new", "undefined", "existing"}:
             receipt = storage.share_verified_pdf(path, digest)
             assert receipt.public_url == url and receipt.sha256 == digest
             assert receipt.local_path == str(path)
-            assert calls.count("status") == (2 if mode == "new" else 1)
+            assert calls.count("status") == (2 if mode in {"new", "undefined"} else 1)
         else:
             with pytest.raises(StorageError) as error:
                 storage.share_verified_pdf(path, digest if mode != "changed" else "0"*64)
             assert "secret" not in str(error.value)
-    assert calls.count("set-url") == int(mode == "new")
+    assert calls.count("set-url") == int(mode in {"new", "undefined"})
     if mode == "changed":
         assert not calls
