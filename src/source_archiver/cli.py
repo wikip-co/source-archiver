@@ -137,7 +137,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--tiers",
         action="append",
         default=[],
-        help="Comma-separated capture tiers in priority order: native_pdf,unpaywall_pdf,chromium_pdf,http_raw.",
+        help="Comma-separated capture tiers in priority order: native_pdf,unpaywall_pdf,chromium_pdf,http_raw. Optional PMC fallback: pmc_bioc.",
     )
     capture_p.add_argument(
         "--unpaywall-email",

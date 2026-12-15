@@ -30,7 +30,7 @@ from .pdf_discovery import (
 )
 from .url_safety import make_playwright_route_guard, public_urlopen, validate_public_url
 
-VALID_TIERS = frozenset({"native_pdf", "unpaywall_pdf", "chromium_pdf", "http_raw"})
+VALID_TIERS = frozenset({"native_pdf", "unpaywall_pdf", "chromium_pdf", "http_raw", "pmc_bioc"})
 OVERLAY_SELECTORS: tuple[str, ...] = (
     "[class*='cookie']",
     "[id*='cookie']",
@@ -558,6 +558,34 @@ def capture_source(
                         capture_method = "chromium_pdf"
                         final_url = resolved_url
                         content_type = "application/pdf"
+
+                elif tier == "pmc_bioc":
+                    # A separate NCBI open-access route, only for a canonical PMC identifier.
+                    pmc = re.fullmatch(r"https://pmc\.ncbi\.nlm\.nih\.gov/articles/(PMC\d+)/?", source, re.I)
+                    if not pmc or not cleaned_doi:
+                        continue
+                    identifier = pmc[1].upper()
+                    api = ("https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/"
+                           f"pmcoa.cgi/BioC_json/{identifier}/unicode")
+                    started = time.perf_counter()
+                    try:
+                        payload, ctype, resolved_url = fetch_public_bytes(
+                            api, headers={"User-Agent": cfg.user_agent, "Accept": "application/json"},
+                            timeout=cfg.timeout_seconds, max_bytes=cfg.max_html_bytes,
+                        )
+                        doc = json.loads(payload)[0]["documents"][0]
+                        actual = doc["passages"][0]["infons"]["article-id_doi"]
+                        if doc["id"] != identifier or actual.casefold() != cleaned_doi.casefold():
+                            raise ValueError("PMC article identity mismatch")
+                    except Exception as exc:
+                        attempts.append(CaptureAttempt(method=tier, url=api, ok=False, detail=str(exc),
+                                                       duration_ms=round((time.perf_counter()-started)*1000, 2)))
+                        continue
+                    archive_path = archive_dir / f"{slug}.json"
+                    archive_path.write_bytes(payload)
+                    capture_method, final_url, content_type = tier, resolved_url, ctype
+                    attempts.append(CaptureAttempt(method=tier, url=api, ok=True, detail=identifier,
+                                                   duration_ms=round((time.perf_counter()-started)*1000, 2)))
 
                 elif tier == "http_raw":
                     started = time.perf_counter()

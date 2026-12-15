@@ -36,3 +36,22 @@ def test_doi_in_unrelated_document_is_not_enough(tmp_path):
     with pytest.raises(CaptureError, match="unrelated"):
         verify(path, title="Specific results from multiple clinical trials", doi="10.1111/example",
                sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+def test_pmc_fallback_checks_both_identifiers(monkeypatch, tmp_path):
+    from source_archiver import capture
+    pmc = "PMC12345678"
+    url = f"https://pmc.ncbi.nlm.nih.gov/articles/{pmc}/"
+    monkeypatch.setattr(capture, "validate_public_url", lambda u: u)
+
+    def fake(api, **kwargs):
+        assert api.endswith("/PMC12345678/unicode")
+        passages = [{"infons": {"article-id_doi": "10.1234/abc"}, "text": "Trial"}]
+        return json.dumps([{"documents": [{"id": pmc, "passages": passages}]}]).encode(), "application/json", api
+
+    monkeypatch.setattr(capture, "fetch_public_bytes", fake)
+    for doi, link in [("10.1234/other", url), ("10.1234/abc", "https://example.org/articles/PMC12345678/")]:
+        with pytest.raises(CaptureError):
+            capture.capture_source(link, output_dir=tmp_path, doi=doi, tiers=["pmc_bioc"])
+    result = capture.capture_source(url, output_dir=tmp_path, doi="10.1234/ABC", tiers=["pmc_bioc"])
+    assert result.capture_method == "pmc_bioc" and result.archive_kind == "json"
