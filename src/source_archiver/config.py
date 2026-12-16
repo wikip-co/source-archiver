@@ -129,6 +129,7 @@ class ProtonDriveConfig:
         resolved_root = (
             (remote_root or "").strip()
             or merged.get("PROTON_DRIVE_REMOTE_ROOT", "").strip()
+            or merged.get("PROTON_DRIVE_ROOT", "").strip()
         )
         resolved_cli = (
             (cli_path or "").strip()

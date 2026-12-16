@@ -10,8 +10,10 @@ import time
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request
 
+from . import jats
 from .challenge import match_challenge_marker
 from .config import DEFAULT_TIERS, ArchiveConfig
 from .errors import (
@@ -30,7 +32,7 @@ from .pdf_discovery import (
 )
 from .url_safety import make_playwright_route_guard, public_urlopen, validate_public_url
 
-VALID_TIERS = frozenset({"native_pdf", "unpaywall_pdf", "chromium_pdf", "http_raw"})
+VALID_TIERS = frozenset({"native_pdf", "unpaywall_pdf", "chromium_pdf", "http_raw", "pmc_bioc", "europe_pmc"})
 OVERLAY_SELECTORS: tuple[str, ...] = (
     "[class*='cookie']",
     "[id*='cookie']",
@@ -98,7 +100,20 @@ def fetch_public_bytes(
 ) -> tuple[bytes, str, str]:
     validate_public_url(url)
     request = Request(url, headers=headers)
-    with public_urlopen(request, timeout=timeout) as response:
+    started = time.monotonic()
+    try:
+        opened = public_urlopen(request, timeout=timeout)
+    except HTTPError as error:
+        # Retry once within the original budget. Never shorten a server cooldown.
+        delay = error.headers.get("Retry-After", "1") if error.headers else "1"
+        remaining = timeout - (time.monotonic() - started)
+        if (error.code not in {429, 502, 503, 504} or not re.fullmatch(r"[0-5]", delay)
+                or remaining <= int(delay) + 1):
+            raise
+        error.close()
+        time.sleep(int(delay))
+        opened = public_urlopen(request, timeout=remaining - int(delay))
+    with opened as response:
         payload = response.read(max_bytes + 1)
         if len(payload) > max_bytes:
             raise CaptureError(f"Response exceeded {max_bytes} byte limit")
@@ -558,6 +573,40 @@ def capture_source(
                         capture_method = "chromium_pdf"
                         final_url = resolved_url
                         content_type = "application/pdf"
+
+                elif tier in {"pmc_bioc", "europe_pmc"}:
+                    # A separate NCBI open-access route, only for a canonical PMC identifier.
+                    pmc = re.fullmatch(r"https://pmc\.ncbi\.nlm\.nih\.gov/articles/(PMC\d+)/?", source, re.I)
+                    if not pmc or not cleaned_doi:
+                        continue
+                    identifier = pmc[1].upper()
+                    api = ("https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/"
+                           f"pmcoa.cgi/BioC_json/{identifier}/unicode")
+                    xml = tier == "europe_pmc"
+                    if xml:
+                        api = f"https://www.ebi.ac.uk/europepmc/webservices/rest/{identifier}/fullTextXML"
+                    started = time.perf_counter()
+                    try:
+                        payload, ctype, resolved_url = fetch_public_bytes(
+                            api, headers={"User-Agent": cfg.user_agent, "Accept": "application/xml" if xml else "application/json"},
+                            timeout=cfg.timeout_seconds, max_bytes=cfg.max_html_bytes,
+                        )
+                        if xml:
+                            jats.article(payload, identifier, cleaned_doi)
+                        else:
+                            doc = json.loads(payload)[0]["documents"][0]
+                            actual = doc["passages"][0]["infons"]["article-id_doi"]
+                            if doc["id"] != identifier or actual.casefold() != cleaned_doi.casefold():
+                                raise ValueError("PMC article identity mismatch")
+                    except Exception as exc:
+                        attempts.append(CaptureAttempt(method=tier, url=api, ok=False, detail=str(exc),
+                                                       duration_ms=round((time.perf_counter()-started)*1000, 2)))
+                        continue
+                    archive_path = archive_dir / (f"{slug}.xml" if xml else f"{slug}.json")
+                    archive_path.write_bytes(payload)
+                    capture_method, final_url, content_type = tier, resolved_url, ctype
+                    attempts.append(CaptureAttempt(method=tier, url=api, ok=True, detail=identifier,
+                                                   duration_ms=round((time.perf_counter()-started)*1000, 2)))
 
                 elif tier == "http_raw":
                     started = time.perf_counter()

@@ -13,6 +13,7 @@ from source_archiver.challenge import looks_like_challenge, match_challenge_mark
         ("<html><body><script src='https://google.com/recaptcha/challengepage'></script></body></html>", "", "body:"),
         ("<html><body><h1>Attention Required! | Cloudflare</h1></body></html>", "", "body:"),
         ("<html><body>Please complete px-captcha</body></html>", "", "body:"),
+        (b"<h1>Cookies must be enabled</h1><p>Enable cookies for PubMed</p>", "", "body:"),
         ("<html><body>normal body</body></html>", "Verify you are human", "title:"),
     ],
 )

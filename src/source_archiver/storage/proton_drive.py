@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
+import tempfile
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +24,7 @@ def resolve_proton_drive_cli(configured: str | None = None) -> str | None:
         (configured or "").strip(),
         os.environ.get("PROTON_DRIVE_CLI", "").strip(),
         shutil.which("proton-drive") or "",
+        str(Path.home() / "Projects/proton-sdk/cli/release/proton-drive"),
     ]
     for candidate in candidates:
         if not candidate:
@@ -44,7 +48,7 @@ def parse_proton_json(stdout: str) -> Any:
                 return obj
             except json.JSONDecodeError:
                 continue
-    raise StorageError(f"proton-drive returned non-JSON output: {text[:300]}")
+    raise StorageError("proton-drive returned non-JSON output")
 
 
 def _run_proton(
@@ -130,9 +134,8 @@ class ProtonDriveStorage:
             timeout=self.config.timeout_seconds,
         )
         if upload_proc.returncode != 0:
-            detail = (upload_proc.stderr or upload_proc.stdout).strip()[:1000]
             raise StorageError(
-                f"proton-drive upload failed (exit {upload_proc.returncode}): {detail}"
+                f"proton-drive upload failed (exit {upload_proc.returncode})"
             )
 
         remote_path = f"{target_folder}/{local_file.name}"
@@ -177,3 +180,52 @@ class ProtonDriveStorage:
             except StorageError:
                 return ""
         return ""
+
+    def share_verified_pdf(self, path: Path, expected: str) -> UploadResult:
+        """Share only a snapshot whose bytes match the approved and remote copies."""
+        if not re.fullmatch(r"[a-f0-9]{64}", expected) or path.suffix.lower() != ".pdf":
+            raise StorageError("Expected a PDF and lowercase SHA-256")
+        root = self.config.remote_root.rstrip("/")
+        if not root.startswith("/my-files/") or any(x in {"", ".", ".."} for x in root.split("/")[1:]):
+            raise StorageError("Choose a specific Proton archive folder")
+        with tempfile.TemporaryDirectory() as work:
+            snapshot = Path(work) / (expected + ".pdf")
+            shutil.copyfile(path, snapshot)
+            with snapshot.open("rb") as stream:
+                if stream.read(5) != b"%PDF-" or sha256_file(snapshot) != expected:
+                    raise StorageError("Approved PDF does not match")
+            result = self.upload(snapshot, create_public_url=False)
+            remote = result.remote_path
+            back = Path(work) / "readback"
+            back.mkdir()
+            proc = _run_proton(result.cli, ["filesystem", "download", "-f", "skip", "-d", "merge",
+                                           remote, str(back), "--json"], timeout=self.config.timeout_seconds)
+            copy = back / snapshot.name
+            if proc.returncode or not copy.is_file() or sha256_file(copy) != expected:
+                raise StorageError("Proton readback failed or differs from the approved PDF")
+
+            def status():
+                response = _run_proton(result.cli, ["sharing", "status", remote, "--json"], timeout=60)
+                if response.returncode:
+                    raise StorageError("Cannot confirm Proton link status")
+                # The SDK returns undefined for nodes without a shareId.
+                if response.stdout.strip() == "undefined":
+                    return None
+                payload = parse_proton_json(response.stdout)
+                if not isinstance(payload, dict) or "members" not in payload:
+                    raise StorageError("Unrecognized sharing status")
+                return payload.get("urlAccess")
+
+            access = status()
+            if access is None:
+                proc = _run_proton(result.cli, ["sharing", "set-url", "--role", "viewer", remote, "--json"],
+                                   timeout=60)
+                if proc.returncode:
+                    raise StorageError("Proton viewer link creation failed. Check status before retrying")
+                access = status()
+            if (not isinstance(access, dict) or access.get("role") != "viewer"
+                    or access.get("customPassword") or access.get("expiration")
+                    or not re.fullmatch(r"https://drive[.]proton[.]me/urls/[A-Za-z0-9_-]+#[A-Za-z0-9_-]+",
+                                        access.get("url") or "")):
+                raise StorageError("Cannot confirm a permanent public viewer URL")
+            return replace(result, local_path=str(path.resolve()), public_url=access["url"])

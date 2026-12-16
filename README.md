@@ -95,3 +95,15 @@ uv run python benchmarks/bench_live.py --live --output-json out/bench-live.json 
 ## License
 
 MIT
+
+### Research evidence verification
+
+Run `source-archiver verify /path/to/metadata.json --text-out /new/path/article.txt` to rehash and inspect a PDF, HTML capture or NCBI BioC JSON file. PDF extraction uses Poppler's `pdftotext`. Verification rejects interstitials, insufficient text and identity mismatches. Treat the reported coverage as a heuristic. Reviewing a figure, supplemental file or numerical discrepancy still requires the original source. The output path must be fresh.
+
+## Verified research copies
+
+Use the optional capture tiers `pmc_bioc,europe_pmc` with a canonical PMC article URL, DOI and title. Both routes require matching document identifiers. The latter preserves the original JATS XML. Verification extracts the title, abstract and article body without the reference list. A matching identifier alone cannot establish full coverage. Check the result of `source-archiver verify`.
+
+For an approved public PDF, `upload FILE --share-verified-pdf SHA256 --proton-root /my-files/wikip-co/research` is a **public write**. Use the reviewed archive digest. This path stages a local snapshot, uploads under its digest without overwriting, downloads it to a private temporary directory and compares its SHA-256. It reuses an existing viewer link or requests one and checks the resulting role and URL. Failure after upload can leave a remote file. Check status before retrying. Never log SDK output or viewer fragments outside the private receipt.
+
+The root folder must already exist. The CLI is resolved from configuration, PATH or the local Proton SDK release build. Authentication stays in that CLI. For pipeline use, prefer the coordinator's reviewed publication path, which also validates the content diff. The ordinary upload command and capture upload flag retain their original behavior.

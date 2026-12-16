@@ -137,7 +137,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--tiers",
         action="append",
         default=[],
-        help="Comma-separated capture tiers in priority order: native_pdf,unpaywall_pdf,chromium_pdf,http_raw.",
+        help="Comma-separated capture tiers in priority order: native_pdf,unpaywall_pdf,chromium_pdf,http_raw. Optional PMC fallbacks: pmc_bioc,europe_pmc.",
     )
     capture_p.add_argument(
         "--unpaywall-email",
@@ -215,6 +215,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=180,
         help="Upload timeout in seconds (default: 180).",
     )
+    upload_p.add_argument("--share-verified-pdf", metavar="SHA256",
+                          help="Publish a content-addressed PDF after matching local and remote checksums.")
     _add_proton_upload_flags(upload_p, optional_trigger=False)
 
     # discover-pdf
@@ -242,6 +244,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Contact email for Unpaywall API lookup (or set UNPAYWALL_EMAIL).",
     )
 
+    check = subparsers.add_parser("verify", parents=[common], help="Check a research archive against its metadata")
+    check.add_argument("metadata", type=Path)
+    check.add_argument("--text-out", type=Path)
     return parser
 
 
@@ -268,6 +273,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     compact: bool = args.compact
 
     try:
+        if args.command == "verify":
+            from .verify import verify
+            meta = json.loads(args.metadata.read_text(encoding="utf-8"))
+            path = args.metadata.parent / Path(meta["archive_filename"]).name
+            verified = verify(path, title=meta["title"], doi=meta["doi"],
+                              sha256=meta["sha256"], text_out=args.text_out)
+            _emit_json({"ok": True, "result": verified}, compact=compact, stream=sys.stdout)
+            return 0
+
         if args.command == "capture":
             base_cfg = ArchiveConfig.from_env(env_file=args.env_file)
             cfg = replace(
@@ -337,11 +351,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 timeout_seconds=args.timeout,
                 env_file=args.env_file,
             )
-            upload_res = ProtonDriveStorage(proton_cfg).upload(
-                args.file,
-                subdir=args.proton_subdir,
-                create_public_url=not args.no_public_url,
-            )
+            storage = ProtonDriveStorage(proton_cfg)
+            if args.share_verified_pdf is not None:
+                if args.no_public_url or args.proton_subdir:
+                    raise InvalidArgumentError("Verified sharing requires the archive root and public URLs")
+                upload_res = storage.share_verified_pdf(Path(args.file), args.share_verified_pdf)
+            else:
+                upload_res = storage.upload(args.file, subdir=args.proton_subdir,
+                                            create_public_url=not args.no_public_url)
             _emit_json(
                 {"ok": True, "result": upload_res.to_dict()},
                 compact=compact,
