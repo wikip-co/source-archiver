@@ -6,9 +6,9 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import tempfile
 from dataclasses import replace
-import subprocess
 from pathlib import Path
 from typing import Any
 

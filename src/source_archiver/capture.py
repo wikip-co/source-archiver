@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request
 
+from . import jats
 from .challenge import match_challenge_marker
 from .config import DEFAULT_TIERS, ArchiveConfig
 from .errors import (
@@ -21,7 +22,6 @@ from .errors import (
     InvalidArgumentError,
     SourceNotFoundError,
 )
-from . import jats
 from .models import CaptureAttempt, CaptureResult
 from .pdf_discovery import (
     discover_candidate_pdf_urls,
