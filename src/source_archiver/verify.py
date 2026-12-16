@@ -87,9 +87,13 @@ def verify(path: Path, *, title: str, doi: str, sha256: str, text_out: Path | No
     if len(text) < 650 or not re.search(r"\b(abstract|results|conclusions?|findings|summary)\b", text, re.I):
         raise CaptureError("Insufficient article content")
     preview = re.search(r"preview of subscription content|access to this article|purchase access|get access", lead)
-    full = (len(text) > 6000 and not preview and
-            re.search(r"\bdiscussion\b", text[1800:], re.I) and
-            re.search(r"\b(methods|results|introduction|materials)\b", text, re.I))
+    # A publisher can expose the abstract followed by a loading widget and
+    # hundreds of links to references. Count only the article before that tail.
+    article = re.split(r"(?:#{1,6}\s+References\b|\bFull text loading[.]{3})", text,
+                       maxsplit=1, flags=re.I)[0]
+    full = (len(article) > 6000 and not preview and
+            re.search(r"\bdiscussion\b", article[1800:], re.I) and
+            re.search(r"\b(methods|results|introduction|materials)\b", article, re.I))
     if text_out:
         if text_out.exists():
             raise CaptureError("Refusing to overwrite existing extraction")

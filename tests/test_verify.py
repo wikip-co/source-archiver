@@ -72,6 +72,7 @@ def test_long_abstract_never_upgraded(tmp_path):
 def test_bounded_retry(status, delay, count):
     from unittest.mock import patch
     from urllib.error import HTTPError
+
     from source_archiver.capture import fetch_public_bytes
     url = "https://example.org/article"
     error = HTTPError(url, status, "failed", {"Retry-After": delay}, None)
@@ -79,3 +80,15 @@ def test_bounded_retry(status, delay, count):
             patch("source_archiver.capture.public_urlopen", side_effect=error) as fetch, pytest.raises(HTTPError):
         fetch_public_bytes(url, headers={})
     assert fetch.call_count == count
+
+
+@pytest.mark.parametrize("boundary", ["## References", "Full text loading..."])
+def test_abstract_with_long_reference_list_is_incomplete(tmp_path, boundary):
+    path = tmp_path / "browser.md"
+    lead = "10.1234/test Abstract Introduction " + "Findings in the summary. " * 90 + "Discussion."
+    path.write_text(lead + " " + boundary + " Published work and external links. " * 500)
+    result = verify(path, title="", doi="10.1234/test", sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    assert result["coverage"] == "abstract_or_partial"
+    path.write_text(lead + " Results " + "Actual trial results. " * 300 + " Discussion. " + boundary)
+    result = verify(path, title="", doi="10.1234/test", sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    assert result["coverage"] == "full"
