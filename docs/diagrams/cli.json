@@ -1,0 +1,144 @@
+{
+  "title": "source-archiver · Command surface",
+  "direction": "LR",
+  "graph_attr": {
+    "bgcolor": "#ffffff",
+    "pad": "0.24",
+    "ranksep": "0.42",
+    "nodesep": "0.24",
+    "fontname": "DejaVu Sans Bold",
+    "fontsize": "16",
+    "fontcolor": "#183652"
+  },
+  "node_attr": {
+    "fontname": "DejaVu Sans",
+    "fontsize": "12",
+    "fontcolor": "#19334d",
+    "penwidth": "1.25",
+    "margin": "0.15,0.11",
+    "height": "0.53"
+  },
+  "edge_attr": {
+    "arrowsize": "0.72",
+    "color": "#596f89",
+    "penwidth": "1.25"
+  },
+  "nodes": [
+    {
+      "id": "n0",
+      "label": "source-archiver",
+      "attrs": {
+        "color": "#4076a3",
+        "fillcolor": "#e6f1fb",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n1",
+      "label": "capture · screenshot",
+      "attrs": {
+        "color": "#7086a1",
+        "fillcolor": "#f3f6fa",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n2",
+      "label": "discover-pdf",
+      "attrs": {
+        "color": "#7086a1",
+        "fillcolor": "#f3f6fa",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n3",
+      "label": "verify",
+      "attrs": {
+        "color": "#7086a1",
+        "fillcolor": "#f3f6fa",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n4",
+      "label": "upload",
+      "attrs": {
+        "color": "#7086a1",
+        "fillcolor": "#f3f6fa",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n5",
+      "label": "Local files",
+      "attrs": {
+        "color": "#208271",
+        "fillcolor": "#dbf5ed",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n6",
+      "label": "PDF candidates",
+      "attrs": {
+        "color": "#208271",
+        "fillcolor": "#dbf5ed",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n7",
+      "label": "Coverage report",
+      "attrs": {
+        "color": "#208271",
+        "fillcolor": "#dbf5ed",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n8",
+      "label": "Remote copy",
+      "attrs": {
+        "color": "#208271",
+        "fillcolor": "#dbf5ed",
+        "style": "rounded,filled"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1"
+    },
+    {
+      "from": "n0",
+      "to": "n2"
+    },
+    {
+      "from": "n0",
+      "to": "n3"
+    },
+    {
+      "from": "n0",
+      "to": "n4"
+    },
+    {
+      "from": "n1",
+      "to": "n5"
+    },
+    {
+      "from": "n2",
+      "to": "n6"
+    },
+    {
+      "from": "n3",
+      "to": "n7"
+    },
+    {
+      "from": "n4",
+      "to": "n8"
+    }
+  ],
+  "wrap_width": 35
+}

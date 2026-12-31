@@ -1,0 +1,8 @@
+stateDiagram-v2
+    [*] --> Requested
+    Requested --> Capturing : Select tier
+    Capturing --> Capturing : Try next tier
+    Capturing --> Archived : Write metadata
+    Capturing --> Failed : No tier worked
+    Archived --> Verified : Digest and body pass
+    Archived --> Rejected : Invalid copy

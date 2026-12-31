@@ -1,0 +1,147 @@
+{
+  "title": "source-archiver · Selected dependencies",
+  "direction": "LR",
+  "graph_attr": {
+    "bgcolor": "#ffffff",
+    "pad": "0.24",
+    "ranksep": "0.42",
+    "nodesep": "0.24",
+    "fontname": "DejaVu Sans Bold",
+    "fontsize": "16",
+    "fontcolor": "#183652"
+  },
+  "node_attr": {
+    "fontname": "DejaVu Sans",
+    "fontsize": "12",
+    "fontcolor": "#19334d",
+    "penwidth": "1.25",
+    "margin": "0.15,0.11",
+    "height": "0.53"
+  },
+  "edge_attr": {
+    "arrowsize": "0.72",
+    "color": "#596f89",
+    "penwidth": "1.25"
+  },
+  "nodes": [
+    {
+      "id": "n0",
+      "label": "cli.py",
+      "attrs": {
+        "color": "#4076a3",
+        "fillcolor": "#e6f1fb",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n1",
+      "label": "capture.py",
+      "attrs": {
+        "color": "#7086a1",
+        "fillcolor": "#f3f6fa",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n2",
+      "label": "pdf_discovery.py",
+      "attrs": {
+        "color": "#7086a1",
+        "fillcolor": "#f3f6fa",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n3",
+      "label": "verify.py",
+      "attrs": {
+        "color": "#7086a1",
+        "fillcolor": "#f3f6fa",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n4",
+      "label": "storage/proton_drive.py",
+      "attrs": {
+        "color": "#7086a1",
+        "fillcolor": "#f3f6fa",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n5",
+      "label": "challenge.py",
+      "attrs": {
+        "color": "#8d72b1",
+        "fillcolor": "#f3edff",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n6",
+      "label": "jats.py",
+      "attrs": {
+        "color": "#8d72b1",
+        "fillcolor": "#f3edff",
+        "style": "rounded,filled"
+      }
+    },
+    {
+      "id": "n7",
+      "label": "url_safety.py",
+      "attrs": {
+        "color": "#8d72b1",
+        "fillcolor": "#f3edff",
+        "style": "rounded,filled"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1"
+    },
+    {
+      "from": "n0",
+      "to": "n2"
+    },
+    {
+      "from": "n0",
+      "to": "n3"
+    },
+    {
+      "from": "n0",
+      "to": "n4"
+    },
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n1",
+      "to": "n5"
+    },
+    {
+      "from": "n1",
+      "to": "n7"
+    },
+    {
+      "from": "n2",
+      "to": "n7"
+    },
+    {
+      "from": "n3",
+      "to": "n5"
+    },
+    {
+      "from": "n3",
+      "to": "n6"
+    },
+    {
+      "from": "n4",
+      "to": "n1"
+    }
+  ],
+  "wrap_width": 35
+}
