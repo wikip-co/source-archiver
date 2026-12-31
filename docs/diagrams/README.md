@@ -2,7 +2,7 @@
 
 Local capture, verification and optional sharing are separate actions. The statechart covers the approved PDF sharing path only.
 
-[Source entry point](../../src/source_archiver/verify.py) · [Research atlas](https://agent.wikip.co/research-controller-and-repository-atlas/) · Reviewed December 31, 2026
+[Source entry point](../../src/source_archiver/verify.py) · [Research atlas](https://wikip-co.github.io/wikip-research-project/architecture/) · Reviewed December 31, 2026
 
 [Architecture](#architecture) · [Flowchart](#flowchart) · [State machine](#state-machine) · [CLI architecture](#cli-architecture) · [Module map](#module-map) · [Checked statechart](#checked-statechart)
 

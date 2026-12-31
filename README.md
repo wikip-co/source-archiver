@@ -1,5 +1,7 @@
 # source-archiver
 
+[Component guide](lat.md/lat.md) · [Research handbook](https://wikip-co.github.io/wikip-research-project/)
+
 [Architecture, commands, modules and behavior diagrams](docs/diagrams/README.md)
 
 Standalone CLI and Python library for preserving faithful, content-addressed archival copies of web and academic sources (PDF, raw HTML, or clean PNG screenshots) with SSRF protection, anti-bot challenge detection, and optional Proton Drive upload.
