@@ -1,6 +1,6 @@
 # source-archiver
 
-[Component guide](lat.md/lat.md) · [Research handbook](https://wikip-co.github.io/wikip-research-project/)
+[Published guide](https://wikip-co.github.io/source-archiver/) · [Component guide](lat.md/lat.md) · [Research handbook](https://wikip-co.github.io/wikip-research-project/)
 
 [Architecture, commands, modules and behavior diagrams](docs/diagrams/README.md)
 

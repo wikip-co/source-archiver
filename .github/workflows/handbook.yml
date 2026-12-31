@@ -1,0 +1,13 @@
+name: Engineering handbook
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  docs:
+    uses: wikip-co/wikip-research-project/.github/workflows/component.yml@8fc04d23dbe1c7ca4fb0fae5d6c09afe3cdcde61

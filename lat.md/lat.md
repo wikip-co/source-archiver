@@ -13,3 +13,11 @@ Start at [[src/source_archiver/verify.py#verify]]. See the [system handbook](htt
 Run an altered-file fixture and a wrong-title fixture. Public sharing needs a separate decision about rights and access.
 
 Follow [[tests/test_verify.py]] for the corresponding check or workflow.
+
+## Explore
+
+Trace one operation across the commands and the component diagrams.
+
+- [[operation|Preserve an evidence copy]]
+- [[diagrams|Architecture and behavior]]
+- [All components](https://wikip-co.github.io/wikip-research-project/repositories/)
