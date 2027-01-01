@@ -3,107 +3,83 @@
   "direction": "TB",
   "graph_attr": {
     "bgcolor": "#ffffff",
-    "pad": "0.24",
-    "ranksep": "0.42",
-    "nodesep": "0.24",
+    "pad": "0.32",
+    "ranksep": "0.67",
+    "nodesep": "0.44",
     "fontname": "DejaVu Sans Bold",
     "fontsize": "16",
-    "fontcolor": "#183652"
+    "fontcolor": "#183652",
+    "label": "",
+    "splines": "polyline",
+    "dpi": "125"
   },
   "node_attr": {
+    "shape": "plain",
     "fontname": "DejaVu Sans",
-    "fontsize": "12",
-    "fontcolor": "#19334d",
-    "penwidth": "1.25",
-    "margin": "0.15,0.11",
-    "height": "0.53"
+    "fontsize": "13",
+    "fontcolor": "#153646"
   },
   "edge_attr": {
     "arrowsize": "0.72",
-    "color": "#596f89",
-    "penwidth": "1.25"
+    "color": "#557990",
+    "penwidth": "1.25",
+    "tailport": "s",
+    "headport": "n"
   },
   "nodes": [
     {
       "id": "n0",
       "label": "Source URL",
-      "attrs": {
-        "color": "#4076a3",
-        "fillcolor": "#e6f1fb",
-        "style": "rounded,filled"
-      }
+      "icon": "digitalocean.network.Domain",
+      "description": "Locate article"
     },
     {
       "id": "n1",
       "label": "Capture tiers",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "custom.workflow.Collectors",
+      "description": "Choose capture method"
     },
     {
       "id": "n2",
       "label": "PDF discovery",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "azure.general.Search",
+      "description": "Find document links"
     },
     {
       "id": "n3",
       "label": "Browser and HTTP",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "ibm.user.Browser",
+      "description": "Fetch source material"
     },
     {
       "id": "n4",
       "label": "Local bytes",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "digitalocean.storage.Folder",
+      "description": "Save captured file"
     },
     {
       "id": "n5",
       "label": "Metadata and SHA-256",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "custom.workflow.Json",
+      "description": "Bind receipt to bytes"
     },
     {
       "id": "n6",
       "label": "Verifier",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "azure.general.GlobeSuccess",
+      "description": "Inspect archived file"
     },
     {
       "id": "n7",
       "label": "Proton Drive option",
-      "attrs": {
-        "color": "#208271",
-        "fillcolor": "#dbf5ed",
-        "style": "rounded,filled"
-      }
+      "icon": "digitalocean.storage.Space",
+      "description": "Optional remote copy"
     },
     {
       "id": "n8",
       "label": "Extracted text",
-      "attrs": {
-        "color": "#208271",
-        "fillcolor": "#dbf5ed",
-        "style": "rounded,filled"
-      }
+      "icon": "programming.flowchart.Document",
+      "description": "Assess readable coverage"
     }
   ],
   "edges": [
@@ -148,5 +124,7 @@
       "to": "n8"
     }
   ],
-  "wrap_width": 35
+  "wrap_width": 26,
+  "icon_layout": "above",
+  "icon_size": 52
 }

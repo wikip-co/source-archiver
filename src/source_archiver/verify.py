@@ -54,6 +54,7 @@ def read_article(path: Path) -> str:
     return " ".join(reader.parts)
 
 
+# @lat: [[lat.md/operation#Preserve an evidence copy]]
 def verify(path: Path, *, title: str, doi: str, sha256: str, text_out: Path | None = None) -> dict:
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != sha256:

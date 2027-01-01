@@ -1,109 +1,85 @@
 {
   "title": "source-archiver · Command surface",
-  "direction": "LR",
+  "direction": "TB",
   "graph_attr": {
     "bgcolor": "#ffffff",
-    "pad": "0.24",
-    "ranksep": "0.42",
-    "nodesep": "0.24",
+    "pad": "0.32",
+    "ranksep": "0.67",
+    "nodesep": "0.44",
     "fontname": "DejaVu Sans Bold",
     "fontsize": "16",
-    "fontcolor": "#183652"
+    "fontcolor": "#183652",
+    "label": "",
+    "splines": "polyline",
+    "dpi": "125"
   },
   "node_attr": {
+    "shape": "plain",
     "fontname": "DejaVu Sans",
-    "fontsize": "12",
-    "fontcolor": "#19334d",
-    "penwidth": "1.25",
-    "margin": "0.15,0.11",
-    "height": "0.53"
+    "fontsize": "13",
+    "fontcolor": "#153646"
   },
   "edge_attr": {
     "arrowsize": "0.72",
-    "color": "#596f89",
-    "penwidth": "1.25"
+    "color": "#557990",
+    "penwidth": "1.25",
+    "tailport": "s",
+    "headport": "n"
   },
   "nodes": [
     {
       "id": "n0",
       "label": "source-archiver",
-      "attrs": {
-        "color": "#4076a3",
-        "fillcolor": "#e6f1fb",
-        "style": "rounded,filled"
-      }
+      "icon": "programming.language.Bash",
+      "description": "Choose archive task"
     },
     {
       "id": "n1",
       "label": "capture · screenshot",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "ibm.user.Browser",
+      "description": "Preserve source view"
     },
     {
       "id": "n2",
       "label": "discover-pdf",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "azure.general.Search",
+      "description": "Locate a document"
     },
     {
       "id": "n3",
       "label": "verify",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "azure.general.GlobeSuccess",
+      "description": "Check saved evidence"
     },
     {
       "id": "n4",
       "label": "upload",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "digitalocean.storage.Space",
+      "description": "Transfer a copy"
     },
     {
       "id": "n5",
       "label": "Local files",
-      "attrs": {
-        "color": "#208271",
-        "fillcolor": "#dbf5ed",
-        "style": "rounded,filled"
-      }
+      "icon": "digitalocean.storage.Folder",
+      "description": "Store archive bytes"
     },
     {
       "id": "n6",
       "label": "PDF candidates",
-      "attrs": {
-        "color": "#208271",
-        "fillcolor": "#dbf5ed",
-        "style": "rounded,filled"
-      }
+      "icon": "programming.flowchart.MultipleDocuments",
+      "description": "Inspect possible links"
     },
     {
       "id": "n7",
       "label": "Coverage report",
-      "attrs": {
-        "color": "#208271",
-        "fillcolor": "#dbf5ed",
-        "style": "rounded,filled"
-      }
+      "icon": "programming.flowchart.Document",
+      "description": "Record readable scope"
     },
     {
       "id": "n8",
       "label": "Remote copy",
-      "attrs": {
-        "color": "#208271",
-        "fillcolor": "#dbf5ed",
-        "style": "rounded,filled"
-      }
+      "icon": "digitalocean.storage.Space",
+      "description": "Check shared location"
     }
   ],
   "edges": [
@@ -140,5 +116,7 @@
       "to": "n8"
     }
   ],
-  "wrap_width": 35
+  "wrap_width": 26,
+  "icon_layout": "above",
+  "icon_size": 52
 }

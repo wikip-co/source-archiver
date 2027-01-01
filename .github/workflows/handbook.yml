@@ -10,4 +10,4 @@ permissions:
   id-token: write
 jobs:
   docs:
-    uses: wikip-co/wikip-research-project/.github/workflows/component.yml@8fc04d23dbe1c7ca4fb0fae5d6c09afe3cdcde61
+    uses: wikip-co/wikip-research-project/.github/workflows/component.yml@5db734fd769710f8e17de837a1294cef72bcf915

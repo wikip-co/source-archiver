@@ -1,100 +1,79 @@
 {
   "title": "source-archiver · Selected dependencies",
-  "direction": "LR",
+  "direction": "TB",
   "graph_attr": {
     "bgcolor": "#ffffff",
-    "pad": "0.24",
-    "ranksep": "0.42",
-    "nodesep": "0.24",
+    "pad": "0.32",
+    "ranksep": "0.67",
+    "nodesep": "0.44",
     "fontname": "DejaVu Sans Bold",
     "fontsize": "16",
-    "fontcolor": "#183652"
+    "fontcolor": "#183652",
+    "label": "",
+    "splines": "polyline",
+    "dpi": "125"
   },
   "node_attr": {
+    "shape": "plain",
     "fontname": "DejaVu Sans",
-    "fontsize": "12",
-    "fontcolor": "#19334d",
-    "penwidth": "1.25",
-    "margin": "0.15,0.11",
-    "height": "0.53"
+    "fontsize": "13",
+    "fontcolor": "#153646"
   },
   "edge_attr": {
     "arrowsize": "0.72",
-    "color": "#596f89",
-    "penwidth": "1.25"
+    "color": "#557990",
+    "penwidth": "1.25",
+    "tailport": "s",
+    "headport": "n"
   },
   "nodes": [
     {
       "id": "n0",
       "label": "cli.py",
-      "attrs": {
-        "color": "#4076a3",
-        "fillcolor": "#e6f1fb",
-        "style": "rounded,filled"
-      }
+      "icon": "programming.language.Python",
+      "description": "Route archive commands"
     },
     {
       "id": "n1",
       "label": "capture.py",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "ibm.user.Browser",
+      "description": "Coordinate acquisition"
     },
     {
       "id": "n2",
       "label": "pdf_discovery.py",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "azure.general.Search",
+      "description": "Resolve PDF links"
     },
     {
       "id": "n3",
       "label": "verify.py",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "azure.general.GlobeSuccess",
+      "description": "Check captured text"
     },
     {
       "id": "n4",
       "label": "storage/proton_drive.py",
-      "attrs": {
-        "color": "#7086a1",
-        "fillcolor": "#f3f6fa",
-        "style": "rounded,filled"
-      }
+      "icon": "digitalocean.storage.Space",
+      "description": "Handle remote storage"
     },
     {
       "id": "n5",
       "label": "challenge.py",
-      "attrs": {
-        "color": "#8d72b1",
-        "fillcolor": "#f3edff",
-        "style": "rounded,filled"
-      }
+      "icon": "custom.workflow.BlindSpots",
+      "description": "Detect blocked pages"
     },
     {
       "id": "n6",
       "label": "jats.py",
-      "attrs": {
-        "color": "#8d72b1",
-        "fillcolor": "#f3edff",
-        "style": "rounded,filled"
-      }
+      "icon": "programming.flowchart.Document",
+      "description": "Read article XML"
     },
     {
       "id": "n7",
       "label": "url_safety.py",
-      "attrs": {
-        "color": "#8d72b1",
-        "fillcolor": "#f3edff",
-        "style": "rounded,filled"
-      }
+      "icon": "ibm.general.TransformationConnectivity",
+      "description": "Check network targets"
     }
   ],
   "edges": [
@@ -143,5 +122,7 @@
       "to": "n1"
     }
   ],
-  "wrap_width": 35
+  "wrap_width": 26,
+  "icon_layout": "above",
+  "icon_size": 52
 }

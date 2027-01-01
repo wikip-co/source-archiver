@@ -1,11 +1,14 @@
 {
-  "docs/diagrams/architecture.png": "20516c3415ba69f1291b2789517fcd1f8e4d4b25666fad3738aad66a5acc66f1",
-  "docs/diagrams/cli.png": "996f006ed5a1e55f58e99bc3e1ae49886276599a5ad18190f1095391240380e8",
+  "docs/diagrams/architecture.png": "c64f679ac8d5f6b9869460ed2f3e5e76d33be3d6115c16841ed245fcae84e647",
+  "docs/diagrams/cli.png": "16cec6d20976ff842819247b61d869c9631e8f5539401c29c47878af2cf89f6b",
   "docs/diagrams/flow.png": "bb63915b635a32775741106d8685be0c5fbc47442579951a3483ce18f3722301",
   "docs/diagrams/lifecycle.png": "cd4cb059a3291d3f494964a50d1a0131ecbeb27df39d8af5a570ccb91acbeeeb",
-  "docs/diagrams/modules.png": "10ea2e73b3fdcdd7e5b98c0510a089fc6cf83f1da8de7440a0f48a09378677a4",
+  "docs/diagrams/modules.png": "38bd0861a27f8a53c461f1be3fe818b8ca0f8d77a51a7a9a57e4a3d6582f3350",
   "docs/diagrams/statechart.png": "eebbaabcf5e2e8c21c6ea40c1407c9b7d997864a2233667df51b7792ea0d42bb",
   "lat.md/diagrams.md": "98f544061c0099e5f957ce72c49540c9be66bcc4d7bc1cc4d9f9638bfea74f9a",
   "lat.md/lat.md": "f1e5122cd835e705ba4e9b0a9528bf710226648cea9fb43b8005bd7f441b0101",
-  "lat.md/operation.md": "240ff84658781a4f1035239d365287149ca42a3ea1cfa275bf741bce822c8afb"
+  "lat.md/operation.md": "240ff84658781a4f1035239d365287149ca42a3ea1cfa275bf741bce822c8afb",
+  "src/source_archiver/capture.py": "ceb087e0cbf73b018c6c5d28d7d950a71630ead6aff71fcdf8118d44d93efa2b",
+  "src/source_archiver/verify.py": "2008618890171779c2fef34f6864ca0bfb313ab89a8385ded7b801cc1a0d9e7f",
+  "tests/test_verify.py": "93ccc766e9aad827de5b8706667e229da0998d44be7aeece4bd890197d3adc90"
 }
