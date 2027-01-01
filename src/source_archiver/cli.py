@@ -11,7 +11,7 @@ from typing import Any
 
 from .capture import capture_screenshot, capture_source
 from .config import ArchiveConfig, ProtonDriveConfig
-from .errors import InvalidArgumentError, SourceArchiverError
+from .errors import CaptureError, InvalidArgumentError, SourceArchiverError, SourceNotFoundError
 from .models import DiscoverResult
 from .pdf_discovery import discover_candidate_pdf_urls, fetch_unpaywall_pdf_urls, normalize_doi
 from .storage.proton_drive import ProtonDriveStorage
@@ -275,10 +275,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.command == "verify":
             from .verify import verify
-            meta = json.loads(args.metadata.read_text(encoding="utf-8"))
-            path = args.metadata.parent / Path(meta["archive_filename"]).name
-            verified = verify(path, title=meta["title"], doi=meta["doi"],
-                              sha256=meta["sha256"], text_out=args.text_out)
+            try:
+                raw_meta = args.metadata.read_text(encoding="utf-8")
+            except FileNotFoundError as exc:
+                raise SourceNotFoundError(f"Metadata file not found: {args.metadata}") from exc
+            except OSError as exc:
+                raise CaptureError(f"Could not read metadata file: {args.metadata}") from exc
+            try:
+                meta = json.loads(raw_meta)
+                if not isinstance(meta, dict):
+                    raise TypeError("Metadata must be a JSON object")
+                archive_filename = str(meta["archive_filename"])
+                title = str(meta["title"])
+                doi = str(meta["doi"])
+                sha256 = str(meta["sha256"])
+            except (json.JSONDecodeError, KeyError, TypeError) as exc:
+                raise CaptureError(f"Invalid archive metadata: {exc}") from exc
+            path = args.metadata.parent / Path(archive_filename).name
+            verified = verify(path, title=title, doi=doi, sha256=sha256, text_out=args.text_out)
             _emit_json({"ok": True, "result": verified}, compact=compact, stream=sys.stdout)
             return 0
 

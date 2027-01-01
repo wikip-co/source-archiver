@@ -6,7 +6,7 @@ import json
 import re
 from collections.abc import Sequence
 from typing import Any
-from urllib.parse import quote, urljoin, urlparse
+from urllib.parse import quote, unquote, urljoin, urlparse
 from urllib.request import Request
 
 from .config import DEFAULT_USER_AGENT
@@ -29,13 +29,46 @@ _CITATION_PDF_META_RE = re.compile(
     r"""|<meta[^>]+content=["']([^"']+)["'][^>]+name=["']citation_pdf_url["']""",
     re.IGNORECASE,
 )
-_DOI_PREFIX_RE = re.compile(r"^https?://(?:dx\.)?doi\.org/", re.IGNORECASE)
+_DOI_PREFIX_RE = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", re.IGNORECASE)
+_DOI_TRAILING_SEGMENT_RE = re.compile(
+    r"/(?:full|fulltext|abstract|abs|pdf|epdf|pdfft|pdfdirect|html|xml)(?:/.*)?$",
+    re.IGNORECASE,
+)
+_DOI_FILE_EXT_RE = re.compile(r"\.(?:pdf|html?|xml|full)$", re.IGNORECASE)
+
+
+def _host_matches(host: str, domain: str) -> bool:
+    h = host.lower().rstrip(".")
+    d = domain.lower().rstrip(".")
+    return h == d or h.endswith("." + d)
+
+
+def _strip_trailing_doi_punct(value: str) -> str:
+    cleaned = value.strip()
+    while cleaned:
+        if cleaned[-1] in ".,;:]}/" or (
+            cleaned[-1] == ")" and cleaned.count(")") > cleaned.count("(")
+        ):
+            cleaned = cleaned[:-1].rstrip()
+        else:
+            break
+    return cleaned
 
 
 def normalize_doi(doi: str | None) -> str:
     if not doi:
         return ""
-    return _DOI_PREFIX_RE.sub("", doi.strip()).strip()
+    cleaned = unquote(doi.strip())
+    while True:
+        updated = _DOI_PREFIX_RE.sub("", cleaned).strip()
+        if updated == cleaned:
+            break
+        cleaned = updated
+    cleaned = re.split(r"[?#]", cleaned, maxsplit=1)[0].strip()
+    cleaned = _strip_trailing_doi_punct(cleaned)
+    cleaned = _DOI_TRAILING_SEGMENT_RE.sub("", cleaned)
+    cleaned = _DOI_FILE_EXT_RE.sub("", cleaned)
+    return _strip_trailing_doi_punct(cleaned)
 
 
 def is_pmc_url(url: str) -> bool:
@@ -96,11 +129,11 @@ def discover_candidate_pdf_urls(
             urls.append(f"{biorxiv_match.group(1)}.full.pdf")
 
         # MDPI
-        if "mdpi.com" in host and not path.rstrip("/").endswith("/pdf"):
+        if _host_matches(host, "mdpi.com") and not path.rstrip("/").endswith("/pdf"):
             urls.append(f"{parsed.scheme}://{parsed.netloc}{path.rstrip('/')}/pdf")
 
         # Frontiers
-        if "frontiersin.org" in host and "/articles/" in path:
+        if _host_matches(host, "frontiersin.org") and "/articles/" in path:
             if path.rstrip("/").endswith("/full"):
                 urls.append(
                     f"{parsed.scheme}://{parsed.netloc}{path.rstrip('/')[:-5]}/pdf"
@@ -109,13 +142,13 @@ def discover_candidate_pdf_urls(
                 urls.append(f"{parsed.scheme}://{parsed.netloc}{path.rstrip('/')}/pdf")
 
         # Nature
-        if "nature.com" in host and "/articles/" in path and not path.endswith(".pdf"):
+        if _host_matches(host, "nature.com") and "/articles/" in path and not path.endswith(".pdf"):
             urls.append(f"{parsed.scheme}://{parsed.netloc}{path.rstrip('/')}.pdf")
 
         # SpringerLink / BioMedCentral
-        if cleaned_doi and ("link.springer.com" in host or "springer.com" in host):
+        if cleaned_doi and _host_matches(host, "springer.com"):
             urls.append(f"https://link.springer.com/content/pdf/{cleaned_doi}.pdf")
-        if cleaned_doi and "biomedcentral.com" in host:
+        if cleaned_doi and _host_matches(host, "biomedcentral.com"):
             urls.append(f"https://{host}/counter/pdf/{cleaned_doi}.pdf")
             urls.append(f"https://link.springer.com/content/pdf/{cleaned_doi}.pdf")
 

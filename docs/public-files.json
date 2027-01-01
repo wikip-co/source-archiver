@@ -8,7 +8,7 @@
   "lat.md/diagrams.md": "98f544061c0099e5f957ce72c49540c9be66bcc4d7bc1cc4d9f9638bfea74f9a",
   "lat.md/lat.md": "f1e5122cd835e705ba4e9b0a9528bf710226648cea9fb43b8005bd7f441b0101",
   "lat.md/operation.md": "240ff84658781a4f1035239d365287149ca42a3ea1cfa275bf741bce822c8afb",
-  "src/source_archiver/capture.py": "ceb087e0cbf73b018c6c5d28d7d950a71630ead6aff71fcdf8118d44d93efa2b",
-  "src/source_archiver/verify.py": "2008618890171779c2fef34f6864ca0bfb313ab89a8385ded7b801cc1a0d9e7f",
+  "src/source_archiver/capture.py": "da666523d1e0d3a7400dd982f9e61dc88d18ce347546e957ee7752f99c03d052",
+  "src/source_archiver/verify.py": "f35db2424af45312800b8a2829a8010beb977cbd5d2d44a22719ad1462ffd8a2",
   "tests/test_verify.py": "93ccc766e9aad827de5b8706667e229da0998d44be7aeece4bd890197d3adc90"
 }

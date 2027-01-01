@@ -3,6 +3,7 @@
 from xml.etree import ElementTree
 
 from .errors import CaptureError
+from .pdf_discovery import normalize_doi
 
 
 def article(raw: bytes, pmcid: str, doi: str) -> str:
@@ -17,14 +18,18 @@ def article(raw: bytes, pmcid: str, doi: str) -> str:
     if root.tag != "article" or meta is None or body is None:
         raise CaptureError("Missing JATS article text")
     ids = {x.get("pub-id-type"): (x.text or "").strip() for x in meta.findall("article-id")}
-    actual = ids.get("pmcid") or ids.get("pmc", "")
+    actual = (ids.get("pmcid") or ids.get("pmc", "")).strip().upper()
     if actual.isdecimal():
         actual = "PMC" + actual
+    expected_doi = normalize_doi(doi)
+    actual_doi = normalize_doi(ids.get("doi", ""))
+    expected_pmcid = pmcid.strip().upper() if pmcid else ""
     if (
-        not doi
-        or ids.get("doi", "").casefold() != doi.casefold()
+        not expected_doi
+        or not actual_doi
+        or actual_doi.casefold() != expected_doi.casefold()
         or not actual.startswith("PMC")
-        or (pmcid and actual != pmcid)
+        or (expected_pmcid and actual != expected_pmcid)
     ):
         raise CaptureError("Europe PMC identity mismatch")
     parts = [meta.find("title-group/article-title"), meta.find("abstract"), body]

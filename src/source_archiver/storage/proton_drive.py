@@ -57,13 +57,19 @@ def _run_proton(
     *,
     timeout: int = 120,
 ) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [cli, *args],
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        check=False,
-    )
+    try:
+        return subprocess.run(
+            [cli, *args],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        subcmd = " ".join(args[:2]) if args else "command"
+        raise StorageError(f"proton-drive {subcmd} timed out after {timeout}s") from exc
+    except OSError as exc:
+        raise StorageError(f"proton-drive execution failed: {exc}") from exc
 
 
 def _extract_share_url(payload: Any) -> str:
@@ -110,29 +116,41 @@ class ProtonDriveStorage:
             for segment in subdir.strip("/").split("/"):
                 if segment in {".", ".."}:
                     raise StorageError(f"Invalid Proton Drive subdir segment: {segment!r}")
-                _run_proton(
-                    cli,
-                    ["filesystem", "create-folder", target_folder, segment, "--json"],
-                    timeout=min(self.config.timeout_seconds, 60),
-                )
+                try:
+                    folder_proc = _run_proton(
+                        cli,
+                        ["filesystem", "create-folder", target_folder, segment, "--json"],
+                        timeout=min(self.config.timeout_seconds, 60),
+                    )
+                except subprocess.TimeoutExpired as exc:
+                    raise StorageError("proton-drive create-folder timed out") from exc
+                if folder_proc.returncode != 0:
+                    combined = f"{folder_proc.stdout or ''}\n{folder_proc.stderr or ''}".lower()
+                    if "already exists" not in combined:
+                        raise StorageError(
+                            f"proton-drive create-folder failed for {segment!r} (exit {folder_proc.returncode})"
+                        )
                 target_folder = f"{target_folder}/{segment}"
 
-        upload_proc = _run_proton(
-            cli,
-            [
-                "filesystem",
-                "upload",
-                "-f",
-                "skip",
-                "-d",
-                "merge",
-                "-t",
-                str(local_file),
-                target_folder,
-                "--json",
-            ],
-            timeout=self.config.timeout_seconds,
-        )
+        try:
+            upload_proc = _run_proton(
+                cli,
+                [
+                    "filesystem",
+                    "upload",
+                    "-f",
+                    "skip",
+                    "-d",
+                    "merge",
+                    "-t",
+                    str(local_file),
+                    target_folder,
+                    "--json",
+                ],
+                timeout=self.config.timeout_seconds,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise StorageError("proton-drive upload timed out") from exc
         if upload_proc.returncode != 0:
             raise StorageError(
                 f"proton-drive upload failed (exit {upload_proc.returncode})"
@@ -156,11 +174,14 @@ class ProtonDriveStorage:
 
     def _ensure_viewer_url(self, cli: str, remote_path: str) -> str:
         share_timeout = min(self.config.timeout_seconds, 60)
-        share_proc = _run_proton(
-            cli,
-            ["sharing", "set-url", "--role", "viewer", remote_path, "--json"],
-            timeout=share_timeout,
-        )
+        try:
+            share_proc = _run_proton(
+                cli,
+                ["sharing", "set-url", "--role", "viewer", remote_path, "--json"],
+                timeout=share_timeout,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise StorageError("proton-drive sharing set-url timed out") from exc
         if share_proc.returncode == 0:
             try:
                 url = _extract_share_url(parse_proton_json(share_proc.stdout))
@@ -169,11 +190,14 @@ class ProtonDriveStorage:
             except StorageError:
                 pass
 
-        status_proc = _run_proton(
-            cli,
-            ["sharing", "status", remote_path, "--json"],
-            timeout=share_timeout,
-        )
+        try:
+            status_proc = _run_proton(
+                cli,
+                ["sharing", "status", remote_path, "--json"],
+                timeout=share_timeout,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise StorageError("proton-drive sharing status timed out") from exc
         if status_proc.returncode == 0:
             try:
                 return _extract_share_url(parse_proton_json(status_proc.stdout))
@@ -198,14 +222,23 @@ class ProtonDriveStorage:
             remote = result.remote_path
             back = Path(work) / "readback"
             back.mkdir()
-            proc = _run_proton(result.cli, ["filesystem", "download", "-f", "skip", "-d", "merge",
-                                           remote, str(back), "--json"], timeout=self.config.timeout_seconds)
+            try:
+                proc = _run_proton(
+                    result.cli,
+                    ["filesystem", "download", "-f", "skip", "-d", "merge", remote, str(back), "--json"],
+                    timeout=self.config.timeout_seconds,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise StorageError("proton-drive download timed out") from exc
             copy = back / snapshot.name
             if proc.returncode or not copy.is_file() or sha256_file(copy) != expected:
                 raise StorageError("Proton readback failed or differs from the approved PDF")
 
             def status():
-                response = _run_proton(result.cli, ["sharing", "status", remote, "--json"], timeout=60)
+                try:
+                    response = _run_proton(result.cli, ["sharing", "status", remote, "--json"], timeout=60)
+                except subprocess.TimeoutExpired as exc:
+                    raise StorageError("proton-drive sharing status timed out") from exc
                 if response.returncode:
                     raise StorageError("Cannot confirm Proton link status")
                 # The SDK returns undefined for nodes without a shareId.
@@ -218,8 +251,14 @@ class ProtonDriveStorage:
 
             access = status()
             if access is None:
-                proc = _run_proton(result.cli, ["sharing", "set-url", "--role", "viewer", remote, "--json"],
-                                   timeout=60)
+                try:
+                    proc = _run_proton(
+                        result.cli,
+                        ["sharing", "set-url", "--role", "viewer", remote, "--json"],
+                        timeout=60,
+                    )
+                except subprocess.TimeoutExpired as exc:
+                    raise StorageError("proton-drive sharing set-url timed out") from exc
                 if proc.returncode:
                     raise StorageError("Proton viewer link creation failed. Check status before retrying")
                 access = status()

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import secrets
 import shutil
 import time
 from collections.abc import Sequence
@@ -315,14 +316,17 @@ def capture_chromium_screenshot(
 
 def _create_archive_dir(output_dir: Path, now: datetime, slug: str) -> Path:
     timestamp = now.strftime("%Y%m%dT%H%M%SZ")
-    archive_dir = (
-        output_dir.expanduser().resolve()
-        / timestamp[:4]
-        / timestamp[4:6]
-        / f"{timestamp}-{slug}"
-    )
-    archive_dir.mkdir(parents=True, exist_ok=True)
-    return archive_dir
+    parent_dir = output_dir.expanduser().resolve() / timestamp[:4] / timestamp[4:6]
+    parent_dir.mkdir(parents=True, exist_ok=True)
+    for _ in range(16):
+        suffix = secrets.token_hex(4)
+        archive_dir = parent_dir / f"{timestamp}-{slug}-{suffix}"
+        try:
+            archive_dir.mkdir(parents=False, exist_ok=False)
+            return archive_dir
+        except FileExistsError:
+            continue
+    raise CaptureError(f"Could not allocate unique archive directory for {slug}")
 
 
 def _cleanup_empty_dir(path: Path) -> None:
@@ -473,11 +477,9 @@ def capture_source(
                 prefer_chromium_for_pmc
                 and is_pmc_url(source)
                 and "chromium_pdf" in ordered_tiers
-                and "http_raw" in ordered_tiers
             ):
                 ordered_tiers.remove("chromium_pdf")
-                insert_idx = ordered_tiers.index("http_raw")
-                ordered_tiers.insert(insert_idx, "chromium_pdf")
+                ordered_tiers.insert(0, "chromium_pdf")
 
             tried_pdf_urls: set[str] = set()
             blocked_by_challenge = False
@@ -595,8 +597,11 @@ def capture_source(
                             jats.article(payload, identifier, cleaned_doi)
                         else:
                             doc = json.loads(payload)[0]["documents"][0]
-                            actual = doc["passages"][0]["infons"]["article-id_doi"]
-                            if doc["id"] != identifier or actual.casefold() != cleaned_doi.casefold():
+                            raw_doc_id = str(doc.get("id") or "").strip().upper()
+                            if raw_doc_id.isdecimal():
+                                raw_doc_id = "PMC" + raw_doc_id
+                            actual = normalize_doi(str(doc["passages"][0]["infons"].get("article-id_doi") or ""))
+                            if raw_doc_id != identifier or not actual or actual.casefold() != cleaned_doi.casefold():
                                 raise ValueError("PMC article identity mismatch")
                     except Exception as exc:
                         attempts.append(CaptureAttempt(method=tier, url=api, ok=False, detail=str(exc),
