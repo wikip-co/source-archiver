@@ -43,13 +43,13 @@
       "id": "n2",
       "label": "pdf_discovery.py",
       "icon": "azure.general.Search",
-      "description": "Resolve PDF links"
+      "description": "Resolve PDFs & DOIs"
     },
     {
       "id": "n3",
       "label": "verify.py",
       "icon": "azure.general.GlobeSuccess",
-      "description": "Check captured text"
+      "description": "Check bytes & text"
     },
     {
       "id": "n4",
@@ -67,7 +67,7 @@
       "id": "n6",
       "label": "jats.py",
       "icon": "programming.flowchart.Document",
-      "description": "Read article XML"
+      "description": "Read JATS XML & IDs"
     },
     {
       "id": "n7",
@@ -116,6 +116,10 @@
     {
       "from": "n3",
       "to": "n6"
+    },
+    {
+      "from": "n6",
+      "to": "n2"
     },
     {
       "from": "n4",

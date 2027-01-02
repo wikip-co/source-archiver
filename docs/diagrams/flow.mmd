@@ -1,10 +1,10 @@
 flowchart TB
-    n0(["Read metadata and bytes"])
-    n1{"Checksum matches?"}
-    n2(["Reject mismatch"])
-    n3["Extract source text"]
-    n4["Inspect for challenges"]
-    n5["Assess coverage"]
+    n0(["Read metadata and archive bytes"])
+    n1{"Files valid & hash matches?"}
+    n2(["Emit structured error"])
+    n3["Extract text (block newlines, PDF, XML, JSON)"]
+    n4["Check challenges across HTML, PDF & JSON"]
+    n5["Assess title, DOI & coverage"]
     n6(["Return verified text"])
     n7(["Flag incomplete capture"])
     n0 --> n1

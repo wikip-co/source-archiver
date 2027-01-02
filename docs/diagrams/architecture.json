@@ -37,25 +37,25 @@
       "id": "n1",
       "label": "Capture tiers",
       "icon": "custom.workflow.Collectors",
-      "description": "Choose capture method"
+      "description": "Ordered tiers & PMC boost"
     },
     {
       "id": "n2",
       "label": "PDF discovery",
       "icon": "azure.general.Search",
-      "description": "Find document links"
+      "description": "Exact-host & canonical DOI"
     },
     {
       "id": "n3",
       "label": "Browser and HTTP",
       "icon": "ibm.user.Browser",
-      "description": "Fetch source material"
+      "description": "SSRF-guarded acquisition"
     },
     {
       "id": "n4",
       "label": "Local bytes",
       "icon": "digitalocean.storage.Folder",
-      "description": "Save captured file"
+      "description": "Unique hex-suffixed dir"
     },
     {
       "id": "n5",
@@ -67,19 +67,19 @@
       "id": "n6",
       "label": "Verifier",
       "icon": "azure.general.GlobeSuccess",
-      "description": "Inspect archived file"
+      "description": "Hash, text & challenges"
     },
     {
       "id": "n7",
       "label": "Proton Drive option",
       "icon": "digitalocean.storage.Space",
-      "description": "Optional remote copy"
+      "description": "Checked folder & upload"
     },
     {
       "id": "n8",
       "label": "Extracted text",
       "icon": "programming.flowchart.Document",
-      "description": "Assess readable coverage"
+      "description": "Block newlines & coverage"
     }
   ],
   "edges": [
